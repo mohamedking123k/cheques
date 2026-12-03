@@ -130,6 +130,7 @@ main{padding:18px 20px 60px}
 .al.arch-sum{gap:18px;justify-content:flex-start}.al.arch-sum .a-ok b{color:var(--ok)}.al.arch-sum .a-ret b{color:var(--stamp)}.al.arch-sum .a-can b{color:var(--muted)}
 #report{display:none}
 @media print{
+  .selbar{display:none!important}
   body > *:not(#report){display:none!important}
   html,body{background:#fff!important;color:#000!important}
   #report{display:block;font-family:var(--sans);color:#000;padding:0 4mm}
@@ -197,6 +198,12 @@ main{padding:18px 20px 60px}
 .month span{font-family:var(--sans);font-size:.85rem;font-weight:500;color:var(--muted)}
 
 .slip{display:grid;grid-template-columns:92px 1fr;background:var(--slip);border:1px solid var(--line);border-radius:6px;margin-bottom:10px}
+.pick{display:flex;justify-content:center;margin-bottom:6px;cursor:pointer}.pick input{width:22px;height:22px;accent-color:var(--brass);cursor:pointer;margin:0}
+.slip.picked{outline:3px solid var(--brass);outline-offset:-1px;background:rgba(184,134,11,.09)}
+.selbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--slip);border-top:3px solid var(--brass);box-shadow:0 -6px 18px rgba(0,0,0,.18);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.selbar[hidden]{display:none}.sel-info{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}.sel-info b{font-size:1.05rem}.sel-info .sel-sum{font-family:var(--serif);font-size:1.6rem;font-weight:700;direction:ltr;unicode-bidi:isolate}.sel-info small{color:var(--muted)}
+.sel-acts{display:flex;flex-wrap:wrap;gap:6px}.sel-acts button{border:1px solid var(--line);background:var(--paper);color:var(--text);border-radius:6px;padding:8px 13px;font:inherit;cursor:pointer}.sel-acts button.cashed{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}.sel-acts button.returned{border-color:var(--stamp);color:var(--stamp)}.sel-acts .sel-sep{width:1px;background:var(--line);margin:0 4px}
+body.has-sel{padding-bottom:130px}
 .stub{border-inline-end:2px dashed var(--line);padding:12px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center}
 .stub .d{font-family:var(--serif);font-size:2rem;font-weight:700;line-height:1}
 .stub .m{font-size:.8rem;color:var(--muted)}
@@ -481,6 +488,7 @@ header.top{position:relative;padding:calc(22px + env(safe-area-inset-top,0px)) 2
     <div class="tabs" id="tabs" role="toolbar" aria-label="סינון לפי סטטוס"></div>
     <div class="months" id="months" role="toolbar" aria-label="חודשים"></div>
     <div id="list"><p class="empty" data-i18n="loading"></p></div>
+    <div class="selbar" id="selBar" hidden><div class="sel-info"><b id="selCount"></b><span class="sel-sum" id="selSum"></span><small id="selSplit"></small></div><div class="sel-acts" id="selActs"></div></div>
   </main>
   </div>
   <div id="limApp" hidden>
@@ -770,7 +778,7 @@ he: {
  bulk_btn:'כמה שיקים ביחד', bulk_title:'הוספת כמה שיקים ביחד', bulk_row:'+ שורה', bulk_next:'+ החודש הבא', bulk_hint:'מלאו שורה לכל שיק. "+ החודש הבא" מעתיק את השורה האחרונה לחודש שאחריו.', bulk_save:'שמור את כל השיקים', bulk_added:'נוספו {n} שיקים', bulk_bad:'יש שורות חסרות (מסומנות באדום): צריך תאריך, למי וסכום', bulk_empty:'לא מולאה אף שורה', date_ph:'יום/חודש/שנה', pick_date:'בחירה מלוח שנה', e_date_bad:'התאריך לא תקין. כתבו למשל 15/11/2026', undo:'↶ בטל', redo:'↷', undo_t:'ביטול הפעולה האחרונה (Ctrl+Z)', redo_t:'חזרה על הפעולה (Ctrl+Y)', undone:'הפעולה בוטלה', redone:'הפעולה חזרה', nothing_undo:'אין מה לבטל', nothing_redo:'אין מה להחזיר', del_row:'מחיקת שורה',
  app:'פנקס שיקים', tagline:'כל שיק שיוצא, למי ומאיזה חשבון', login:'כניסה', signup:'משתמש חדש', name:'שם', username:'שם משתמש', password:'סיסמה', enter:'כניסה', create:'יצירת משתמש',
  hint:'המשתמש והשיקים שמורים במכשיר הזה. שמרו את הסיסמה היטב, אין דרך לשחזר אותה.',
- save_pc:'💾 שמור במחשב', backup:'גיבוי', restore:'שחזור', wipe:'מחק הכל', logout:'יציאה', ver:'גרסה 39',
+ save_pc:'💾 שמור במחשב', backup:'גיבוי', restore:'שחזור', wipe:'מחק הכל', logout:'יציאה', ver:'גרסה 40',
  st_pending:'שיקים שעדיין לא נפרעו', st_returned:'שיקים חוזרים', this_month:'החודש',
  search_ph:'חיפוש לפי שם, מספר שיק, בנק…', size:'גודל השיקים', new_cheque:'שיק חדש', edit_cheque:'עריכת שיק', loading:'טוען שיקים…',
  f_payee:'למי השיק', f_amount:'סכום', f_due:'תאריך פירעון', f_issue:'תאריך כתיבה', f_bank:'בנק', f_account:'מספר חשבון', f_number:'מספר שיק', f_status:'סטטוס', f_group:'קבוצה', f_notes:'הערות',
@@ -792,7 +800,7 @@ he: {
  left_all:'נותר לפירעון בכל החודשים', left_month:'נותר לפירעון {m}', none:'אין שיקים',
  empty_sel:'אין שיקים בבחירה הזו.', empty_grp:'עדיין אין שיקים בקבוצה הזו. רשמו שיק ראשון והוא יופיע כאן.', first_btn:'רישום שיק ראשון',
  overdue:'עבר המועד', due_today:'לפירעון היום', tomorrow:'מחר', in_days:'בעוד {n} ימים', account:'חשבון',
- b_cash:'סמן כנפרע', b_ret:'שיק חוזר', b_pend:'החזר לממתין', b_edit:'עריכה', b_del:'מחיקה',
+ b_cash:'סמן כנפרע',sel_n:'נבחרו {n} שיקים',sel_all:'בחר את כל המוצגים',sel_clear:'ביטול בחירה',sel_confirm:'לסמן {n} שיקים ({a}) כ"{s}"?',sel_done:'{n} שיקים סומנו "{s}" ✓',sel_pick:'לבחור את השיק', b_ret:'שיק חוזר', b_pend:'החזר לממתין', b_edit:'עריכה', b_del:'מחיקה',
  e_payee:'הקלידו למי השיק', e_amount:'הקלידו סכום', e_due:'בחרו תאריך פירעון',
  t_saved:'השיק נשמר בחודש {m}', t_edited:'השינוי נשמר בחודש {m}', t_cashed:'סומן כנפרע ועבר לארכיון',
  ret_confirm:'לסמן את השיק של {p} ({a}) כשיק חוזר?', t_returned:'סומן כשיק חוזר ועבר לארכיון', t_pend:'הוחזר לממתין לפירעון',
@@ -815,7 +823,7 @@ ar: {
  bulk_btn:'كذا شيك مرة وحدة', bulk_title:'إضافة كذا شيك مرة وحدة', bulk_row:'+ سطر', bulk_next:'+ الشهر الجاي', bulk_hint:'عبّي سطر لكل شيك. "+ الشهر الجاي" بينسخ آخر سطر للشهر اللي بعده.', bulk_save:'احفظ كل الشيكات', bulk_added:'انضاف {n} شيك', bulk_bad:'في أسطر ناقصة (معلّمة بالأحمر): لازم تاريخ، لمين، ومبلغ', bulk_empty:'ما انعبّى ولا سطر', date_ph:'يوم/شهر/سنة', pick_date:'اختار من الرزنامة', e_date_bad:'التاريخ مش صح. اكتبه مثلاً 15/11/2026', undo:'↶ تراجع', redo:'↷', undo_t:'تراجع عن آخر إشي (Ctrl+Z)', redo_t:'رجّع اللي تراجعت عنه (Ctrl+Y)', undone:'تراجعنا عن آخر إشي', redone:'رجع زي ما كان', nothing_undo:'ما في إشي تتراجع عنه', nothing_redo:'ما في إشي ترجّعه', del_row:'احذف السطر',
  app:'دفتر الشيكات', tagline:'كل شيك طالع، لمين، ومن أي حساب', login:'تسجيل دخول', signup:'حساب جديد', name:'الاسم', username:'اسم المستخدم', password:'كلمة السر', enter:'ادخل', create:'اعمل الحساب',
  hint:'الحساب والشيكات محفوظين على هاد الجهاز. احفظ كلمة السر منيح، لأنه ما في طريقة لاسترجاعها.',
- save_pc:'💾 احفظ على الكمبيوتر', backup:'نسخة احتياطية', restore:'استرجاع', wipe:'مسح الكل', logout:'خروج', ver:'نسخة 39',
+ save_pc:'💾 احفظ على الكمبيوتر', backup:'نسخة احتياطية', restore:'استرجاع', wipe:'مسح الكل', logout:'خروج', ver:'نسخة 40',
  st_pending:'شيكات لسا ما انصرفت', st_returned:'شيكات راجعة', this_month:'هاد الشهر',
  search_ph:'دوّر على اسم، رقم شيك، بنك…', size:'حجم الشيكات', new_cheque:'شيك جديد', edit_cheque:'تعديل الشيك', loading:'جاري تحميل الشيكات…',
  f_payee:'لمين الشيك', f_amount:'المبلغ', f_due:'تاريخ الاستحقاق', f_issue:'تاريخ الكتابة', f_bank:'البنك', f_account:'رقم الحساب', f_number:'رقم الشيك', f_status:'الحالة', f_group:'الخانة', f_notes:'ملاحظات',
@@ -837,7 +845,7 @@ ar: {
  left_all:'ضايل ينصرف بكل الأشهر', left_month:'ضايل ينصرف بشهر {m}', none:'ما في شيكات',
  empty_sel:'ما في شيكات بهاد الاختيار.', empty_grp:'لسا ما في ولا شيك بهاي الخانة. سجّل أول شيك وبيبين هون.', first_btn:'سجّل أول شيك',
  overdue:'فات موعده', due_today:'مستحق اليوم', tomorrow:'بكرا', in_days:'بعد {n} أيام', account:'حساب',
- b_cash:'علّمه انصرف', b_ret:'شيك راجع', b_pend:'رجّعه بانتظار الصرف', b_edit:'تعديل', b_del:'حذف',
+ b_cash:'علّمه انصرف',sel_n:'اخترت {n} شيكات',sel_all:'اختار كل المعروض',sel_clear:'إلغاء الاختيار',sel_confirm:'تعلّم {n} شيكات ({a}) "{s}"؟',sel_done:'{n} شيكات صارت "{s}" ✓',sel_pick:'اختار الشيك', b_ret:'شيك راجع', b_pend:'رجّعه بانتظار الصرف', b_edit:'تعديل', b_del:'حذف',
  e_payee:'اكتب لمين الشيك', e_amount:'اكتب المبلغ', e_due:'اختار تاريخ الاستحقاق',
  t_saved:'انحفظ الشيك بشهر {m}', t_edited:'انحفظ التعديل بشهر {m}', t_cashed:'تعلّم انصرف وراح للأرشيف',
  ret_confirm:'تعلّم شيك {p} ({a}) إنه راجع؟', t_returned:'تعلّم شيك راجع وراح للأرشيف', t_pend:'رجع بانتظار الصرف',
@@ -860,7 +868,7 @@ en: {
  bulk_btn:'Several cheques', bulk_title:'Add several cheques at once', bulk_row:'+ Row', bulk_next:'+ Next month', bulk_hint:'One row per cheque. "+ Next month" copies the last row to the following month.', bulk_save:'Save all cheques', bulk_added:'{n} cheques added', bulk_bad:'Some rows are incomplete (marked red): date, payee and amount are needed', bulk_empty:'No rows were filled', date_ph:'DD/MM/YYYY', pick_date:'Pick from calendar', e_date_bad:'Invalid date. Write e.g. 15/11/2026', undo:'↶ Undo', redo:'↷', undo_t:'Undo last action (Ctrl+Z)', redo_t:'Redo (Ctrl+Y)', undone:'Undone', redone:'Redone', nothing_undo:'Nothing to undo', nothing_redo:'Nothing to redo', del_row:'Delete row',
  app:'Cheque Book', tagline:'Every cheque you write: to whom, and from which account', login:'Log in', signup:'New account', name:'Name', username:'Username', password:'Password', enter:'Log in', create:'Create account',
  hint:'Your account and cheques are saved on this device. Keep your password safe — it cannot be recovered.',
- save_pc:'💾 Save to computer', backup:'Backup', restore:'Restore', wipe:'Delete all', logout:'Log out', ver:'Version 39',
+ save_pc:'💾 Save to computer', backup:'Backup', restore:'Restore', wipe:'Delete all', logout:'Log out', ver:'Version 40',
  st_pending:'Not yet cashed', st_returned:'Returned cheques', this_month:'This month',
  search_ph:'Search by name, cheque no., bank…', size:'Cheque size', new_cheque:'New cheque', edit_cheque:'Edit cheque', loading:'Loading cheques…',
  f_payee:'Pay to', f_amount:'Amount', f_due:'Due date', f_issue:'Written on', f_bank:'Bank', f_account:'Account no.', f_number:'Cheque no.', f_status:'Status', f_group:'Group', f_notes:'Notes',
@@ -882,7 +890,7 @@ en: {
  left_all:'Left to pay, all months', left_month:'Left to pay {m}', none:'No cheques',
  empty_sel:'No cheques for this selection.', empty_grp:'No cheques in this group yet. Add the first one and it will appear here.', first_btn:'Add first cheque',
  overdue:'Overdue', due_today:'Due today', tomorrow:'Tomorrow', in_days:'In {n} days', account:'Account',
- b_cash:'Mark cashed', b_ret:'Returned', b_pend:'Back to pending', b_edit:'Edit', b_del:'Delete',
+ b_cash:'Mark cashed',sel_n:'{n} cheques selected',sel_all:'Select all shown',sel_clear:'Clear selection',sel_confirm:'Mark {n} cheques ({a}) as "{s}"?',sel_done:'{n} cheques marked "{s}" ✓',sel_pick:'Select cheque', b_ret:'Returned', b_pend:'Back to pending', b_edit:'Edit', b_del:'Delete',
  e_payee:'Enter who the cheque is for', e_amount:'Enter the amount', e_due:'Choose a due date',
  t_saved:'Cheque saved in {m}', t_edited:'Changes saved in {m}', t_cashed:'Marked cashed and moved to the archive',
  ret_confirm:'Mark the cheque to {p} ({a}) as returned?', t_returned:'Marked returned and moved to the archive', t_pend:'Moved back to pending',
@@ -1282,6 +1290,7 @@ function limitMsg(ymd, o, amount, excludeId, target){
 
 /* ---------- ארכיון: נפרעו / חזרו / בוטלו — נשמר לתמיד, דף לכל שנה ---------- */
 let shownInfo = {list: [], where: ''};
+const selected = new Set();
 let viewMode = 'active', archYear = new Date().getFullYear(), archFilter = 'الكل';
 const ARCH_ST = ['انصرف','راجع','ملغي'];
 const ym2 = k => k.slice(5,7) + '/' + k.slice(0,4);
@@ -1599,6 +1608,7 @@ let appMode = 'out';
 window.__mainUser = () => user;
 function setAppMode(m){
   appMode = ['in','lim','arch'].includes(m) ? m : 'out';
+  selected.clear(); updSelBar();
   viewMode = appMode === 'arch' ? 'archive' : 'active';
   document.querySelectorAll('#modebar button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === appMode));
   $('#outApp').hidden = appMode !== 'out' && appMode !== 'arch'; $('#inApp').hidden = appMode !== 'in'; $('#limApp').hidden = appMode !== 'lim';
@@ -1680,6 +1690,7 @@ function render(){
   const all = checks;
   const checksInSec = section === '__all' ? all : all.filter(c => groupOf(c)===section);
   renderSection(checksInSec);
+  updSelBar();
 }
 function renderSection(checks){
   if(viewMode === 'archive') return renderArchive(checks);
@@ -1775,8 +1786,9 @@ function slip(c){
   }
   const isT = TRANSFER_RE.test(c.bank||'');
   const where = [isT ? '' : bankHe(c.bank), c.account && (t('account') + ' ' + c.account)].filter(Boolean).join(', ');
-  return `<article class="slip ${c.status==='ملغي'?'is-cancelled':''} ${isT?'transfer':''}" data-cid="${esc(c.id)}">
-    <div class="stub"><div class="d">${+d}</div><div class="m">${m}/${c.dueDate.slice(0,4)}</div>${c.number?`<div class="no">#${esc(c.number)}</div>`:''}</div>
+  const pk = selected.has(c.id);
+  return `<article class="slip ${c.status==='ملغي'?'is-cancelled':''} ${isT?'transfer':''} ${pk?'picked':''}" data-cid="${esc(c.id)}">
+    <div class="stub"><label class="pick" title="${esc(t('sel_pick'))}"><input type="checkbox" class="pickbox" data-pick="${esc(c.id)}" ${pk?'checked':''} aria-label="${esc(t('sel_pick'))}"></label><div class="d">${+d}</div><div class="m">${m}/${c.dueDate.slice(0,4)}</div>${c.number?`<div class="no">#${esc(c.number)}</div>`:''}</div>
     <div class="body">
       <div class="row1"><div class="payee">${isT?`<span class="ttag">${esc(bankHe(c.bank))}</span>`:''}${esc(c.payee)}</div><div class="amt">${esc(money(c.amount,c.currency))}</div></div>
       ${where?`<div class="meta">${esc(where)}</div>`:''}
@@ -1887,6 +1899,40 @@ $('#list').addEventListener('click', e => {
     if(!confirm(t('del_confirm',{p:c.payee, a:money(c.amount,c.currency)}))) return;
     checks = checks.filter(x => x.id!==c.id); persist(); render(); toast(t('t_deleted'));
   }
+});
+
+/* ---------- اختيار كم شيك: المجموع وتغيير الحالة مرة وحدة ---------- */
+const SEL_ORDER = ['انصرف','راجع','ملغي','بانتظار الصرف'];
+function updSelBar(){
+  const bar = $('#selBar'); if(!bar) return;
+  const ids = new Set(checks.map(c => c.id)); [...selected].forEach(id => { if(!ids.has(id)) selected.delete(id); });
+  const list = checks.filter(c => selected.has(c.id));
+  const show = !!(user && list.length && !$('#outApp').hidden);
+  bar.hidden = !show; document.body.classList.toggle('has-sel', show);
+  if(!show) return;
+  const isT = c => TRANSFER_RE.test(c.bank || ''), ch = list.filter(c => !isT(c)), tr = list.filter(isT);
+  $('#selCount').textContent = t('sel_n', {n: list.length});
+  $('#selSum').textContent = sumText(list);
+  $('#selSplit').textContent = ch.length && tr.length ? `${t('cheques')} ${sumText(ch)} • ${t('transfers')} ${sumText(tr)}` : '';
+  $('#selActs').innerHTML = SEL_ORDER.map(st => `<button type="button" class="${STATUS_CLASS[st] || ''}" data-selst="${st}">${esc(stLabel(st))}</button>`).join('') +
+    `<span class="sel-sep"></span><button type="button" data-selact="all">${esc(t('sel_all'))}</button><button type="button" data-selact="clear">${esc(t('sel_clear'))}</button>`;
+}
+$('#list').addEventListener('change', e => {
+  const cb = e.target.closest('.pickbox'); if(!cb) return;
+  if(cb.checked) selected.add(cb.dataset.pick); else selected.delete(cb.dataset.pick);
+  const sl = cb.closest('.slip'); if(sl) sl.classList.toggle('picked', cb.checked);
+  updSelBar();
+});
+$('#selBar').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.selact === 'clear'){ selected.clear(); return render(); }
+  if(b.dataset.selact === 'all'){ shownInfo.list.forEach(c => selected.add(c.id)); return render(); }
+  const st = b.dataset.selst; if(!st) return;
+  const list = checks.filter(c => selected.has(c.id)); if(!list.length) return;
+  if(!confirm(t('sel_confirm', {n: list.length, s: stLabel(st), a: sumText(list)}))) return;
+  const now = new Date().toISOString();
+  list.forEach(c => { c.status = st; c.updated = now; });
+  selected.clear(); persist(); render(); toast(t('sel_done', {n: list.length, s: stLabel(st)}));
 });
 
 $('#tabs').addEventListener('click', e => { const t=e.target.closest('.tab'); if(!t) return; if(viewMode === 'archive'){ archFilter = t.dataset.f; return render(); } filter=t.dataset.f; if(filter==='الكل') monthSel='all'; render(); });
